@@ -1,0 +1,12 @@
+{
+  "name": "university-help-desk-tests",
+  "private": true,
+  "description": "Автотесты API University Help Desk (без зависимостей, встроенный node:test)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec"
+  }
+}
