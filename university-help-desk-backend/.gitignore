@@ -1,0 +1,19 @@
+# Dependencies
+/node_modules
+
+# Environment variables (секреты)
+.env
+.env.local
+
+# Uploaded files (картинки пользователей)
+/uploads/*
+!/uploads/.gitkeep
+
+# Build and logs
+/dist
+*.log
+npm-debug.log*
+
+# Prisma (если там есть временные файлы)
+*.db
+*.db-journal
