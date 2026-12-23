@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum TicketStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  password     String
+  fullName     String
+  role         Role      @default(STUDENT)
+  createdAt    DateTime  @default(now())
+  
+  ticketsCreated Ticket[] @relation("Creator")
+  ticketsAssigned Ticket[] @relation("Assignee")
+  comments     Comment[]
+  historyEntries TicketHistory[] @relation("HistoryUser")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  tickets   Ticket[]
+}
+
+model Ticket {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String
+  status      TicketStatus @default(NEW)
+  priority    Priority     @default(MEDIUM)
+  room        String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  creatorId   Int
+  creator     User         @relation("Creator", fields: [creatorId], references: [id])
+  
+  assignedToId Int?
+  assignedTo   User?       @relation("Assignee", fields: [assignedToId], references: [id])
+  
+  categoryId  Int
+  category    Category     @relation(fields: [categoryId], references: [id])
+  
+  comments    Comment[]
+  history     TicketHistory[]
+  attachments Attachment[]
+
+  @@index([status])
+  @@index([creatorId])
+  @@index([assignedToId])
+  @@index([categoryId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+  ticketId  Int
+  authorId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId])
+}
+
+model TicketHistory {
+  id        Int      @id @default(autoincrement())
+  action    String
+  createdAt DateTime @default(now())
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  userId    Int?
+  user      User?    @relation("HistoryUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId])
+}
+
+// Новая модель для прикрепленных файлов
+model Attachment {
+  id        Int      @id @default(autoincrement())
+  fileUrl   String   // Путь к файлу (например, /uploads/123.jpg)
+  fileName  String   // Оригинальное имя файла
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
